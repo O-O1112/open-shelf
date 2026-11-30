@@ -39,6 +39,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEXT_PUBLIC_REGISTRY_REPO: ${{ github.repository }}
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
         run: |
           export NEXT_PUBLIC_BASE_PATH="/${GITHUB_REPOSITORY#*/}"
           npm run build

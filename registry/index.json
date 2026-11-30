@@ -1,46 +1,189 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-30T12:00:00Z",
+  "updatedAt": "2026-11-30T12:35:00Z",
   "entries": [
     {
-      "slug": "use-command-palette",
-      "source": "local",
-      "localPath": "registry/examples/use-command-palette",
-      "repo": "O-O1112/open-shelf",
+      "slug": "band-notes",
+      "source": "github",
+      "repo": "O-O1112/band-notes",
       "branch": "main",
       "status": "approved",
       "featured": true,
-      "starsOverride": 128
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "io.github.o-o1112.band-notes",
+        "name": "Band Notes 腕上便簽",
+        "summary": "專為小米手環與紅米手錶打造的離線極簡便簽與待辦快應用，內建九宮格與滑動鍵盤。",
+        "category": "app",
+        "tags": ["vela", "quickapp", "notes", "xiaomi"],
+        "version": "1.0.1",
+        "license": "MIT",
+        "author": {
+          "name": "O-O1112",
+          "github": "O-O1112"
+        },
+        "entry": {
+          "readme": "README.md",
+          "downloadType": "repo_zip"
+        }
+      }
     },
     {
-      "slug": "code-review-system-prompt",
-      "source": "local",
-      "localPath": "registry/examples/code-review-system-prompt",
-      "repo": "O-O1112/open-shelf",
+      "slug": "mist-flat-icons",
+      "source": "github",
+      "repo": "O-O1112/mist-flat-icons",
       "branch": "main",
       "status": "approved",
       "featured": true,
-      "starsOverride": 94
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "io.github.o-o1112.mist-flat-icons",
+        "name": "Mist Flat 晨霧純平圖標包",
+        "summary": "36 款高辨識度扁平粉彩圖標素材包，適用穿戴裝置與極簡桌面介面設計。",
+        "category": "asset",
+        "tags": ["icons", "flat", "ui", "crpack"],
+        "version": "1.0.0",
+        "license": "MIT",
+        "author": {
+          "name": "O-O1112",
+          "github": "O-O1112"
+        },
+        "entry": {
+          "readme": "README.md",
+          "downloadType": "repo_zip"
+        }
+      }
     },
     {
-      "slug": "obsidian-line-icons",
-      "source": "local",
-      "localPath": "registry/examples/obsidian-line-icons",
-      "repo": "O-O1112/open-shelf",
+      "slug": "band-browser",
+      "source": "github",
+      "repo": "O-O1112/band-browser",
       "branch": "main",
       "status": "approved",
       "featured": false,
-      "starsOverride": 162
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "io.github.o-o1112.band-browser",
+        "name": "Band Browser 流沙瀏覽器",
+        "summary": "穿戴裝置輕量網頁瀏覽器與 AstroBox V2 WASI HTTP 同步外掛專案。",
+        "category": "app",
+        "tags": ["vela", "browser", "wasi", "quickapp"],
+        "version": "2.1.1",
+        "license": "MIT",
+        "author": {
+          "name": "O-O1112",
+          "github": "O-O1112"
+        },
+        "entry": {
+          "readme": "README.md",
+          "downloadType": "repo_zip"
+        }
+      }
     },
     {
-      "slug": "envvault-cli-tray",
-      "source": "local",
-      "localPath": "registry/examples/envvault-cli-tray",
+      "slug": "open-shelf",
+      "source": "github",
       "repo": "O-O1112/open-shelf",
       "branch": "main",
       "status": "approved",
       "featured": true,
-      "starsOverride": 87
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "io.github.o-o1112.open-shelf",
+        "name": "OpenShelf Registry & Worker",
+        "summary": "GitHub Registry 索引規範驗證器、Next.js 靜態市集與 Cloudflare Workers OAuth 帳號後端。",
+        "category": "code",
+        "tags": ["nextjs", "cloudflare", "typescript", "oauth"],
+        "version": "2.0.0",
+        "license": "MIT",
+        "author": {
+          "name": "O-O1112",
+          "github": "O-O1112"
+        },
+        "entry": {
+          "readme": "README.md",
+          "copyPayload": "registry/schema/openshelf.v1.schema.json",
+          "downloadType": "repo_zip"
+        }
+      }
+    },
+    {
+      "slug": "uv",
+      "source": "github",
+      "repo": "astral-sh/uv",
+      "branch": "main",
+      "status": "approved",
+      "featured": true,
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "sh.astral.uv",
+        "name": "uv (Python Package Manager)",
+        "summary": "Rust 編寫的極速 Python 套件與專案管理器，速度為傳統 pip 的數十倍。",
+        "category": "app",
+        "tags": ["python", "rust", "cli", "devtools"],
+        "version": "0.6.0",
+        "license": "MIT",
+        "author": {
+          "name": "Astral",
+          "github": "astral-sh"
+        },
+        "entry": {
+          "readme": "README.md",
+          "downloadType": "github_release"
+        }
+      }
+    },
+    {
+      "slug": "lucide",
+      "source": "github",
+      "repo": "lucide-icons/lucide",
+      "branch": "main",
+      "status": "approved",
+      "featured": false,
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "dev.lucide.icons",
+        "name": "Lucide Icons",
+        "summary": "社群維護、結構一致且支援 React/Vue/SVG 的開源向量線條圖標庫。",
+        "category": "asset",
+        "tags": ["svg", "icons", "react", "design"],
+        "version": "0.487.0",
+        "license": "ISC",
+        "author": {
+          "name": "Lucide Contributors",
+          "github": "lucide-icons"
+        },
+        "entry": {
+          "readme": "README.md",
+          "downloadType": "github_release"
+        }
+      }
+    },
+    {
+      "slug": "anthropics-skills",
+      "source": "github",
+      "repo": "anthropics/skills",
+      "branch": "main",
+      "status": "approved",
+      "featured": false,
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "com.anthropic.agent-skills",
+        "name": "Agent Skills",
+        "summary": "可重複使用的 AI Agent 技能規範與提示詞指令集官方開源範例庫。",
+        "category": "prompt",
+        "tags": ["prompt", "ai-skill", "agents", "markdown"],
+        "version": "1.0.0",
+        "license": "Apache-2.0",
+        "author": {
+          "name": "Anthropic",
+          "github": "anthropics"
+        },
+        "entry": {
+          "readme": "README.md",
+          "downloadType": "repo_zip"
+        }
+      }
     }
   ]
 }

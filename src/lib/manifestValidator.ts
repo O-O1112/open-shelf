@@ -39,11 +39,7 @@ export function isSafeRepoRelativePath(value: unknown): value is string {
 
 export function isSafeCoverPath(value: unknown): value is string {
   if (typeof value !== "string") return false;
-  const trimmed = value.trim();
-  if (trimmed.startsWith("/covers/") && !trimmed.includes("..") && !trimmed.includes("\\")) {
-    return true;
-  }
-  return isSafeHttpsUrl(trimmed) || isSafeRepoRelativePath(trimmed);
+  return isSafeHttpsUrl(value) || isSafeRepoRelativePath(value);
 }
 
 export function parseGitHubRepoInput(input: string): { owner: string; repo: string } | null {

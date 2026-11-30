@@ -5,7 +5,7 @@ import { Check, Copy } from "lucide-react";
 
 export function CopyCodeBox({
   code,
-  label = "快捷指令 / 程式碼片段",
+  label = "指令 / 程式碼片段",
 }: {
   code: string;
   label?: string;
@@ -23,19 +23,19 @@ export function CopyCodeBox({
   }
 
   return (
-    <div className="rounded-xl border border-hairline bg-[#080C15] overflow-hidden">
-      <div className="flex items-center justify-between border-b border-hairline px-4 py-2.5 bg-surface/60">
-        <span className="text-xs font-mono text-slate-400">{label}</span>
+    <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 overflow-hidden">
+      <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 px-4 py-2 bg-zinc-100/70 dark:bg-zinc-900/70">
+        <span className="text-xs font-mono text-zinc-600 dark:text-zinc-400">{label}</span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-elevated px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-sky-400/50 hover:text-sky-300 transition"
+          className="inline-flex items-center gap-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-400 transition"
         >
-          {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-          <span>{copied ? "已複製" : "一鍵複製"}</span>
+          {copied ? <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+          <span>{copied ? "已複製" : "複製"}</span>
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-slate-200">
+      <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-zinc-800 dark:text-zinc-200">
         <code>{code}</code>
       </pre>
     </div>

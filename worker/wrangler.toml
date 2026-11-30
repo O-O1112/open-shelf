@@ -1,0 +1,20 @@
+name = "openshelf-api"
+main = "src/index.ts"
+compatibility_date = "2025-05-01"
+
+[vars]
+FRONTEND_ORIGIN = "https://o-o1112.github.io"
+FRONTEND_BASE_PATH = "/open-shelf"
+REGISTRY_REPO = "O-O1112/open-shelf"
+GITHUB_CLIENT_ID = ""
+
+# 綁定 Cloudflare D1（執行 `npx wrangler d1 create openshelf-db` 後填入 database_id）
+[[d1_databases]]
+binding = "DB"
+database_name = "openshelf-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# 機密變數請勿寫在此檔，改用指令設定：
+# npx wrangler secret put GITHUB_CLIENT_SECRET
+# npx wrangler secret put SESSION_SECRET
+# npx wrangler secret put TOKEN_ENCRYPTION_KEY

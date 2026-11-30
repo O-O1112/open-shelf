@@ -1,41 +1,67 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import type { RegistryIndex } from "../src/lib/types.ts";
 import { syncRegistry } from "../src/lib/registrySync.ts";
 
-test("syncRegistry loads built-in local examples and skips suspended items", async () => {
-  const rootDir = process.cwd();
-  const index: RegistryIndex = {
-    schemaVersion: 1,
-    updatedAt: "2026-11-30T00:00:00Z",
-    entries: [
-      {
-        slug: "use-command-palette",
-        source: "local",
-        localPath: "registry/examples/use-command-palette",
-        repo: "O-O1112/open-shelf",
-        branch: "main",
-        status: "approved",
-        featured: true,
-        starsOverride: 42,
-      },
-      {
-        slug: "bad-suspended-item",
-        source: "local",
-        localPath: "registry/examples/non-existent",
-        repo: "O-O1112/open-shelf",
-        status: "suspended",
-      },
-    ],
-  };
+test("syncRegistry loads local manifest fixture and skips suspended items", async () => {
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "openshelf-test-"));
+  try {
+    const pkgDir = path.join(tmpDir, "pkg");
+    await fs.mkdir(pkgDir, { recursive: true });
+    await fs.writeFile(
+      path.join(pkgDir, "openshelf.json"),
+      JSON.stringify({
+        schemaVersion: 1,
+        id: "io.github.test.local-pkg",
+        name: "Local Fixture",
+        summary: "Minimal local fixture for registry sync verification.",
+        category: "code",
+        tags: ["fixture", "test"],
+        version: "1.0.0",
+        license: "MIT",
+        author: { name: "Tester", github: "tester" },
+        entry: { readme: "README.md", copyPayload: "index.ts", downloadType: "repo_zip" },
+      })
+    );
+    await fs.writeFile(path.join(pkgDir, "README.md"), "# Local Fixture\n\nOK.");
+    await fs.writeFile(path.join(pkgDir, "index.ts"), "export const ok = true;\n");
 
-  const result = await syncRegistry(index, { rootDir });
-  assert.deepEqual(result.errors, []);
-  assert.equal(result.items.length, 1);
-  assert.equal(result.items[0].slug, "use-command-palette");
-  assert.equal(result.items[0].stars, 42);
-  assert.ok(result.items[0].copyPayload?.includes("useCommandPalette"));
+    const index: RegistryIndex = {
+      schemaVersion: 1,
+      updatedAt: "2026-11-30T00:00:00Z",
+      entries: [
+        {
+          slug: "local-fixture",
+          source: "local",
+          localPath: "pkg",
+          repo: "tester/local-fixture",
+          branch: "main",
+          status: "approved",
+          featured: true,
+          starsOverride: 42,
+        },
+        {
+          slug: "suspended-item",
+          source: "local",
+          localPath: "non-existent",
+          repo: "tester/suspended",
+          status: "suspended",
+        },
+      ],
+    };
+
+    const result = await syncRegistry(index, { rootDir: tmpDir });
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.items.length, 1);
+    assert.equal(result.items[0].slug, "local-fixture");
+    assert.equal(result.items[0].stars, 42);
+    assert.ok(result.items[0].copyPayload?.includes("export const ok = true"));
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
 });
 
 test("syncRegistry syncs mocked remote GitHub repo and rejects duplicate IDs", async () => {
@@ -89,7 +115,7 @@ test("syncRegistry syncs mocked remote GitHub repo and rejects duplicate IDs", a
   };
 
   const result = await syncRegistry(index, {
-    rootDir: path.resolve(process.cwd()),
+    rootDir: process.cwd(),
     fetchImpl: mockFetch,
   });
 

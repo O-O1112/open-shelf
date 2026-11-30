@@ -36,6 +36,7 @@ export interface RegistryEntry {
   status: RegistryStatus;
   featured?: boolean;
   starsOverride?: number;
+  manifest?: OpenShelfManifest;
 }
 
 export interface RegistryIndex {
@@ -55,6 +56,7 @@ export interface CatalogItem {
   license: string;
   authorName: string;
   authorGithub: string;
+  authorAvatarUrl: string;
   sponsorUrl: string | null;
   repo: string;
   branch: string;
@@ -65,6 +67,7 @@ export interface CatalogItem {
   readmeMarkdown: string;
   copyPayload: string | null;
   stars: number;
+  updatedAt: string | null;
   featured: boolean;
   source: "github" | "local";
   syncedAt: string;

@@ -2,36 +2,25 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  AppWindow,
-  Check,
-  Code2,
-  Copy,
-  Layers,
-  Package,
-  Search,
-  Sparkles,
-  Star,
-} from "lucide-react";
+import { Bookmark, Check, Copy, Search, Star } from "lucide-react";
 import type { CatalogItem, ResourceCategory } from "@/lib/types";
-import { CATEGORY_META, withBasePath } from "@/lib/catalog";
+import { CATEGORY_META } from "@/lib/catalog";
+import { useAuth } from "@/lib/authClient";
 
-const CATEGORY_OPTIONS: Array<{
-  key: "all" | ResourceCategory;
-  label: string;
-  icon: typeof Layers;
-}> = [
-  { key: "all", label: "全部資源", icon: Layers },
-  { key: "code", label: "Code 程式碼", icon: Code2 },
-  { key: "prompt", label: "Prompt 指令", icon: Sparkles },
-  { key: "asset", label: "Asset 素材", icon: Package },
-  { key: "app", label: "App 工具", icon: AppWindow },
+const CATEGORY_TABS: Array<{ key: "all" | ResourceCategory; label: string }> = [
+  { key: "all", label: "全部" },
+  { key: "code", label: "Code 程式碼" },
+  { key: "prompt", label: "Prompt 指令" },
+  { key: "asset", label: "Asset 素材" },
+  { key: "app", label: "App 應用程式" },
 ];
 
 export function MarketplaceClient({ items }: { items: CatalogItem[] }) {
+  const { bookmarks, toggleBookmark } = useAuth();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | ResourceCategory>("all");
-  const [sortBy, setSortBy] = useState<"featured" | "stars" | "name">("featured");
+  const [onlySaved, setOnlySaved] = useState(false);
+  const [sortBy, setSortBy] = useState<"stars" | "featured" | "name">("featured");
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -50,11 +39,13 @@ export function MarketplaceClient({ items }: { items: CatalogItem[] }) {
     const q = query.trim().toLowerCase();
     const list = items.filter((item) => {
       if (category !== "all" && item.category !== category) return false;
+      if (onlySaved && !bookmarks.has(item.slug)) return false;
       if (!q) return true;
       return (
         item.name.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q) ||
         item.repo.toLowerCase().includes(q) ||
+        item.authorGithub.toLowerCase().includes(q) ||
         item.tags.some((t) => t.toLowerCase().includes(q))
       );
     });
@@ -65,12 +56,12 @@ export function MarketplaceClient({ items }: { items: CatalogItem[] }) {
       if (a.featured !== b.featured) return a.featured ? -1 : 1;
       return b.stars - a.stars;
     });
-  }, [items, category, query, sortBy]);
+  }, [items, category, onlySaved, bookmarks, query, sortBy]);
 
   async function handleQuickCopy(item: CatalogItem) {
-    const textToCopy = item.copyPayload ?? `git clone ${item.repoUrl}.git`;
+    const text = item.copyPayload ?? `git clone ${item.repoUrl}.git`;
     try {
-      await navigator.clipboard.writeText(textToCopy);
+      await navigator.clipboard.writeText(text);
       setCopiedSlug(item.slug);
       setTimeout(() => setCopiedSlug((prev) => (prev === item.slug ? null : prev)), 1800);
     } catch {
@@ -79,173 +70,195 @@ export function MarketplaceClient({ items }: { items: CatalogItem[] }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 space-y-8">
-      {/* Hero & Search */}
-      <section className="text-center space-y-5 max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-3.5 py-1 text-xs font-mono text-slate-300">
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
-          GitHub-backed Registry · 已收錄 {items.length} 項公開開源資源
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-6">
+      {/* Compact Directory Header & Search */}
+      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-6">
+        <div className="space-y-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+            開源資源目錄
+          </h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            直接同步各作者公開 GitHub Repo 的程式碼、指令、圖標素材與應用工具（共 {items.length} 項）。
+          </p>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
-          開發者資源與開源作品市集
-        </h1>
-        <p className="text-sm sm:text-base text-slate-400">
-          所有程式碼、AI 指令、設計素材與工具皆託管於原作者 GitHub，透過協定檢查與 CI 自動同步上架。
-        </p>
 
-        <div className="relative max-w-xl mx-auto">
-          <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+        <div className="relative w-full md:w-80">
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
           <input
             ref={searchInputRef}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜尋資源名稱、標籤、GitHub Repo..."
-            className="w-full rounded-xl border border-hairline bg-surface pl-11 pr-16 py-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-400/70 focus:outline-none focus:ring-2 focus:ring-sky-400/20"
+            placeholder="搜尋名稱、標籤、owner/repo..."
+            className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 pl-9 pr-12 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-zinc-900 dark:focus:border-zinc-400 focus:outline-none"
           />
-          <kbd className="hidden sm:inline-block absolute right-3.5 top-1/2 -translate-y-1/2 rounded border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] text-slate-400">
+          <kbd className="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-zinc-200 dark:border-zinc-700 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">
             ⌘K
           </kbd>
         </div>
       </section>
 
-      {/* Filter Bar */}
-      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-hairline pb-5">
-        <div className="flex flex-wrap items-center gap-2">
-          {CATEGORY_OPTIONS.map((opt) => {
-            const Icon = opt.icon;
-            const active = category === opt.key;
-            const activeStyle =
-              opt.key === "all"
-                ? "border-sky-400 bg-sky-400/15 text-sky-300"
-                : CATEGORY_META[opt.key].tabActiveClass;
+      {/* Filters & Sort */}
+      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {CATEGORY_TABS.map((tab) => {
+            const active = category === tab.key && !onlySaved;
             return (
               <button
-                key={opt.key}
+                key={tab.key}
                 type="button"
-                onClick={() => setCategory(opt.key)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs sm:text-sm font-medium transition ${
+                onClick={() => {
+                  setCategory(tab.key);
+                  setOnlySaved(false);
+                }}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium border transition ${
                   active
-                    ? activeStyle
-                    : "border-hairline bg-surface text-slate-400 hover:text-slate-200 hover:border-slate-700"
+                    ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
+                    : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-600"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{opt.label}</span>
+                {tab.label}
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setOnlySaved((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium border transition ${
+              onlySaved
+                ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
+                : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400"
+            }`}
+          >
+            <Bookmark className="h-3.5 w-3.5" />
+            <span>已收藏 ({bookmarks.size})</span>
+          </button>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-slate-400">
+        <div className="flex items-center gap-2 text-xs text-zinc-500">
           <span>排序：</span>
           <select
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as "featured" | "stars" | "name")}
-            className="rounded-lg border border-hairline bg-surface px-2.5 py-1.5 text-slate-200 focus:border-sky-400 focus:outline-none"
+            onChange={(e) => setSortBy(e.target.value as "stars" | "featured" | "name")}
+            className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-zinc-800 dark:text-zinc-200 focus:outline-none"
           >
-            <option value="featured">精選優先</option>
-            <option value="stars">最多 GitHub Stars</option>
-            <option value="name">名稱排序</option>
+            <option value="featured">推薦優先</option>
+            <option value="stars">GitHub Stars</option>
+            <option value="name">名稱 A–Z</option>
           </select>
         </div>
       </section>
 
-      {/* Bento Grid */}
+      {/* Clean Directory Grid */}
       {filteredItems.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-hairline bg-surface/50 py-16 text-center space-y-3">
-          <p className="text-slate-300 font-medium">找不到符合條件的資源</p>
-          <p className="text-xs text-slate-500">試試清除關鍵字，或前往提交頁加入新的 GitHub Repo。</p>
+        <div className="rounded-lg border border-dashed border-zinc-300 dark:border-zinc-800 py-14 text-center space-y-2">
+          <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">沒有符合條件的項目</p>
+          <p className="text-xs text-zinc-500">試著更換搜尋條件，或到「提交上架」登錄你的公開倉庫。</p>
         </div>
       ) : (
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredItems.map((item) => {
             const meta = CATEGORY_META[item.category];
             const isCopied = copiedSlug === item.slug;
+            const isSaved = bookmarks.has(item.slug);
             return (
               <article
                 key={item.slug}
-                className="group flex flex-col rounded-2xl border border-hairline bg-surface overflow-hidden hover:border-slate-700 hover:bg-elevated/80 transition"
+                className="flex flex-col justify-between rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111113] p-4 space-y-4 hover:border-zinc-400 dark:hover:border-zinc-600 transition"
               >
-                <Link href={`/r/${item.slug}`} className="block aspect-[16/9] bg-[#080C15] overflow-hidden border-b border-hairline">
-                  {item.coverUrl ? (
-                    <img
-                      src={withBasePath(item.coverUrl)}
-                      alt={item.name}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="h-full w-full flex items-center justify-center font-mono text-xs text-slate-600">
-                      {item.repo}
-                    </div>
-                  )}
-                </Link>
-
-                <div className="flex flex-1 flex-col p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${meta.badgeClass}`}
-                      >
+                <div className="space-y-3">
+                  {/* Meta Top Row */}
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-1.5 font-mono">
+                      <span className="rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
                         {meta.label}
                       </span>
-                      <span className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[11px] text-slate-400 border border-hairline">
-                        v{item.version}
-                      </span>
+                      <span className="text-zinc-500">v{item.version}</span>
+                      <span className="text-zinc-400">·</span>
+                      <span className="text-zinc-500">{item.license}</span>
                     </div>
-                    <span className="inline-flex items-center gap-1 font-mono text-xs text-slate-300">
-                      <Star className="h-3.5 w-3.5 text-amber-400 fill-amber-400/30" />
-                      {item.stars}
-                    </span>
+
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1 font-mono text-xs text-zinc-600 dark:text-zinc-400">
+                        <Star className="h-3.5 w-3.5 text-zinc-500" />
+                        {item.stars.toLocaleString()}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleBookmark(item.slug)}
+                        title={isSaved ? "取消收藏" : "收藏"}
+                        className="text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition"
+                      >
+                        <Bookmark
+                          className={`h-4 w-4 ${
+                            isSaved ? "fill-zinc-900 text-zinc-900 dark:fill-zinc-100 dark:text-zinc-100" : ""
+                          }`}
+                        />
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="space-y-1 flex-1">
-                    <Link href={`/r/${item.slug}`} className="block">
-                      <h2 className="text-base font-semibold text-white group-hover:text-sky-300 transition line-clamp-1">
-                        {item.name}
-                      </h2>
+                  {/* Title & Summary */}
+                  <div className="space-y-1">
+                    <Link
+                      href={`/r/${item.slug}`}
+                      className="block text-base font-semibold text-zinc-900 dark:text-zinc-100 hover:underline underline-offset-4 line-clamp-1"
+                    >
+                      {item.name}
                     </Link>
-                    <p className="text-xs leading-relaxed text-slate-400 line-clamp-2">
+                    <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 line-clamp-2">
                       {item.summary}
                     </p>
                   </div>
 
+                  {/* Tags */}
                   <div className="flex flex-wrap gap-1.5">
                     {item.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className="rounded bg-canvas/80 px-2 py-0.5 font-mono text-[11px] text-slate-400 border border-hairline"
+                        className="rounded bg-zinc-100 dark:bg-zinc-900 px-1.5 py-0.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-400"
                       >
                         #{tag}
                       </span>
                     ))}
                   </div>
+                </div>
 
-                  <div className="pt-3 border-t border-hairline flex items-center justify-between gap-2">
-                    <span className="truncate font-mono text-[11px] text-slate-500">
+                {/* Footer Author + Actions */}
+                <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-2">
+                  <Link
+                    href={`/u?user=${encodeURIComponent(item.authorGithub)}`}
+                    className="inline-flex items-center gap-2 min-w-0 hover:opacity-80 transition"
+                  >
+                    <img
+                      src={item.authorAvatarUrl}
+                      alt={item.authorGithub}
+                      className="h-5 w-5 rounded-full border border-zinc-200 dark:border-zinc-700 shrink-0"
+                    />
+                    <span className="truncate font-mono text-xs text-zinc-600 dark:text-zinc-400">
                       {item.repo}
                     </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleQuickCopy(item)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-canvas px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-600 hover:text-white transition"
-                        title={item.copyPayload ? "複製資源片段" : "複製 git clone 指令"}
-                      >
-                        {isCopied ? (
-                          <Check className="h-3 w-3 text-emerald-400" />
-                        ) : (
-                          <Copy className="h-3 w-3" />
-                        )}
-                        <span>{isCopied ? "Copied" : "Copy"}</span>
-                      </button>
-                      <Link
-                        href={`/r/${item.slug}`}
-                        className="inline-flex items-center rounded-lg bg-sky-400 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-300 transition"
-                      >
-                        Get
-                      </Link>
-                    </div>
+                  </Link>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleQuickCopy(item)}
+                      className="inline-flex items-center gap-1 rounded border border-zinc-200 dark:border-zinc-700 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                    >
+                      {isCopied ? (
+                        <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
+                      <span>{isCopied ? "已複製" : "複製"}</span>
+                    </button>
+                    <Link
+                      href={`/r/${item.slug}`}
+                      className="inline-flex items-center rounded bg-zinc-900 dark:bg-zinc-100 px-2.5 py-1 text-xs font-medium text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition"
+                    >
+                      詳情
+                    </Link>
                   </div>
                 </div>
               </article>

@@ -15,10 +15,10 @@ import {
   getCatalogItemBySlug,
   getCatalogItems,
   getRegistryRepo,
-  withBasePath,
 } from "@/lib/catalog";
 import { renderSafeMarkdown } from "@/lib/markdown";
 import { CopyCodeBox } from "@/components/CopyCodeBox";
+import { BookmarkButton } from "@/components/BookmarkButton";
 
 export function generateStaticParams() {
   return getCatalogItems().map((item) => ({ slug: item.slug }));
@@ -44,35 +44,31 @@ export default async function ResourceDetailPage({
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-6">
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-white transition"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        返回資源市集
+        返回資源目錄
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 items-start">
         {/* Left Main Content */}
         <div className="lg:col-span-2 space-y-6">
           {item.coverUrl && (
-            <div className="rounded-2xl border border-hairline bg-[#080C15] overflow-hidden aspect-[16/9]">
-              <img
-                src={withBasePath(item.coverUrl)}
-                alt={item.name}
-                className="h-full w-full object-cover"
-              />
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 overflow-hidden aspect-[16/9]">
+              <img src={item.coverUrl} alt={item.name} className="h-full w-full object-cover" />
             </div>
           )}
 
           {item.copyPayload && (
             <CopyCodeBox
               code={item.copyPayload}
-              label={item.category === "prompt" ? "AI Prompt 指令內容" : "快速取用程式碼 / 指令"}
+              label={item.category === "prompt" ? "Prompt 內容" : "快速取用檔案"}
             />
           )}
 
-          <section className="rounded-2xl border border-hairline bg-surface p-6">
+          <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111113] p-6">
             <div
-              className="prose-invert max-w-none text-sm"
+              className="max-w-none text-sm"
               dangerouslySetInnerHTML={{ __html: readmeHtml }}
             />
           </section>
@@ -80,47 +76,51 @@ export default async function ResourceDetailPage({
 
         {/* Right Sidebar */}
         <aside className="space-y-4">
-          <div className="rounded-2xl border border-hairline bg-surface p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className={`inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium ${meta.badgeClass}`}
-              >
+          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111113] p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="rounded border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 font-mono font-medium text-zinc-700 dark:text-zinc-300">
                 {meta.label} · {meta.zhLabel}
               </span>
-              <span className="inline-flex items-center gap-1 font-mono text-xs text-slate-300">
-                <Star className="h-4 w-4 text-amber-400 fill-amber-400/30" />
-                {item.stars}
+              <span className="inline-flex items-center gap-1 font-mono text-zinc-600 dark:text-zinc-400">
+                <Star className="h-3.5 w-3.5" />
+                {item.stars.toLocaleString()}
               </span>
             </div>
 
             <div className="space-y-1.5">
-              <h1 className="text-xl font-bold text-white">{item.name}</h1>
-              <p className="text-sm text-slate-400 leading-relaxed">{item.summary}</p>
+              <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{item.name}</h1>
+              <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                {item.summary}
+              </p>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-lg border border-hairline bg-canvas p-2.5">
-                <div className="text-slate-500">版本</div>
-                <div className="font-mono text-slate-200 mt-0.5">v{item.version}</div>
+              <div className="rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5">
+                <div className="text-zinc-500">版本</div>
+                <div className="font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+                  v{item.version}
+                </div>
               </div>
-              <div className="rounded-lg border border-hairline bg-canvas p-2.5">
-                <div className="text-slate-500 flex items-center gap-1">
+              <div className="rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-2.5">
+                <div className="text-zinc-500 flex items-center gap-1">
                   <Scale className="h-3 w-3" /> 授權
                 </div>
-                <div className="font-mono text-slate-200 mt-0.5">{item.license}</div>
+                <div className="font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+                  {item.license}
+                </div>
               </div>
             </div>
 
-            <div className="space-y-2.5 pt-1">
+            <div className="space-y-2 pt-1">
               <a
                 href={item.downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-sky-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-sky-300 transition"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-zinc-900 dark:bg-zinc-100 px-4 py-2 text-sm font-medium text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition"
               >
                 <Download className="h-4 w-4" />
                 <span>
-                  {item.downloadType === "github_release" ? "前往 Release 下載" : "取得完整資源"}
+                  {item.downloadType === "github_release" ? "前往 Release 下載" : "下載 ZIP / 原始碼"}
                 </span>
               </a>
 
@@ -128,47 +128,55 @@ export default async function ResourceDetailPage({
                 href={item.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-hairline bg-canvas px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-slate-600 hover:text-white transition"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
               >
-                <Github className="h-4 w-4" />
-                <span>查看 GitHub Repo</span>
-                <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
+                <Github className="h-3.5 w-3.5" />
+                <span>在 GitHub 查看</span>
+                <ExternalLink className="h-3 w-3 text-zinc-400" />
               </a>
+
+              <BookmarkButton slug={item.slug} />
             </div>
           </div>
 
-          <div className="rounded-2xl border border-hairline bg-surface p-5 space-y-3">
-            <div className="text-xs font-medium text-slate-400">創作者與標籤</div>
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-semibold text-white">{item.authorName}</div>
-                <a
-                  href={`https://github.com/${item.authorGithub}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-mono text-xs text-sky-400 hover:underline"
-                >
-                  @{item.authorGithub}
-                </a>
-              </div>
+          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111113] p-5 space-y-3">
+            <div className="text-xs font-medium text-zinc-500">創作者與標籤</div>
+            <div className="flex items-center justify-between gap-2">
+              <Link
+                href={`/u?user=${encodeURIComponent(item.authorGithub)}`}
+                className="flex items-center gap-2.5 group"
+              >
+                <img
+                  src={item.authorAvatarUrl}
+                  alt={item.authorGithub}
+                  className="h-8 w-8 rounded-full border border-zinc-200 dark:border-zinc-700"
+                />
+                <div>
+                  <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 group-hover:underline">
+                    {item.authorName}
+                  </div>
+                  <div className="font-mono text-xs text-zinc-500">@{item.authorGithub}</div>
+                </div>
+              </Link>
+
               {item.sponsorUrl && (
                 <a
                   href={item.sponsorUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/40 bg-rose-400/10 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-400/20 transition"
+                  className="inline-flex items-center gap-1 rounded border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
                 >
                   <Heart className="h-3.5 w-3.5" />
-                  贊助作者
+                  贊助
                 </a>
               )}
             </div>
 
-            <div className="flex flex-wrap gap-1.5 pt-2">
+            <div className="flex flex-wrap gap-1.5 pt-1">
               {item.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded bg-canvas px-2 py-0.5 font-mono text-[11px] text-slate-400 border border-hairline"
+                  className="rounded bg-zinc-100 dark:bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-400"
                 >
                   #{tag}
                 </span>
@@ -180,10 +188,10 @@ export default async function ResourceDetailPage({
             href={reportUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-hairline bg-transparent px-4 py-2 text-xs text-slate-500 hover:border-red-500/40 hover:text-red-400 transition"
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 px-4 py-2 text-xs text-zinc-500 hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-900 transition"
           >
             <Flag className="h-3.5 w-3.5" />
-            檢舉違規或失效資源（GitHub Issue）
+            檢舉問題資源（GitHub Issue）
           </a>
         </aside>
       </div>

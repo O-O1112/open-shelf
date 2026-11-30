@@ -1,46 +1,39 @@
 # OpenShelf
 
-**GitHub-backed open marketplace for code, AI prompts, design assets, and apps.**
+**GitHub 驅動的開源萬用資源目錄（GitHub Pages × Cloudflare Workers & D1）**
 
-OpenShelf 採用近似 **AstroBox-Repo** 的零成本分散式託管架構：所有資源檔案、版本發布與原始碼皆留在創作者自己的 GitHub Repository；中央索引（`registry/index.json`）僅記錄通過格式驗證的 Repo 清單，並透過 **GitHub Actions** 定時同步資料、靜態建置並發布至 **GitHub Pages**。
-
-## 專案特色
-
-- **四類全資源支援**：程式碼（`code`）、AI 指令／Skills（`prompt`）、設計資源（`asset`）、應用程式（`app`）。
-- **零伺服器維運費**：全靜態匯出（Next.js `output: 'export'`），直接部署於 GitHub Pages。
-- **即貼即檢自助投稿（`/submit`）**：輸入任何公開 GitHub Repo 網址，瀏覽器即時驗證 `openshelf.json` 並產生登記設定。
-- **自動化 PR 審查**：`pr-validate.yml` 自動檢查索引格式與安全限制；檢舉走 GitHub Issue 模板。
-- **無痛支持作者**：支援 `author.sponsorUrl` 自由填寫贊助連結。
+OpenShelf 採用類似 **AstroBox-Repo** 的分散式設計：所有程式碼、AI 指令、設計素材與應用工具都留在原作者自己的 GitHub Repository。中央索引（`registry/index.json`）僅登錄已審核倉庫，由 GitHub Actions 定期同步 Star 數、README 與 Release 並靜態發布；帳號系統則由 `worker/` 內的 Cloudflare Workers + D1 提供 GitHub OAuth 登入、跨裝置收藏與自動發 PR 功能。
 
 ## 目錄結構
 
-- `src/`：Next.js App Router 前端頁面、靜態搜尋元件、Manifest 驗證器、Markdown 清洗器與 Registry 同步核心。
-- `registry/`：中央資源索引（`index.json`）、JSON Schema 與內建 4 類範例資源（`registry/examples/`）。
-- `scripts/`：CI 與本機使用的同步腳本（`sync-registry.ts`）與 PR 檢查腳本（`validate-registry.ts`）。
-- `tests/`：Node 原生單元測試（`manifestValidator.test.ts`、`registrySync.test.ts`）。
-- `docs/`：實作計畫（`implementation_plan/`）與規格文件（`spec/`）。
+- `src/`：Next.js 靜態目錄前台（`/`、`/r/[slug]`、`/submit`、`/account`、`/u`、`/auth/callback`、`/docs`）。
+- `worker/`：Cloudflare Workers + D1 SQLite 後端 API（GitHub OAuth、HMAC JWT Session、AES-GCM Token 加密、書籤與自動 PR）。
+- `registry/`：公開倉庫索引（`index.json`）與 Schema（`openshelf.v1.schema.json`）。
+- `scripts/`：同步腳本（`sync-registry.ts`）與 PR 檢查腳本（`validate-registry.ts`）。
+- `tests/`：單元測試（Manifest 驗證、Registry 同步、Worker JWT/AES-GCM 加密）。
+- `docs/`：架構計畫與規格文件。
 
-## 本機開發與測試
+## 本機開發與驗證
 
 ```bash
 cp .env.example .env
 npm install
 npm test
-npm run dev
-```
-
-建置 GitHub Pages 靜態輸出：
-
-```bash
 npm run build
 ```
 
-Docker 本機／內網預覽：
+## 部署帳號後端（Cloudflare Workers + D1）
 
 ```bash
-docker compose up --build -d
+cd worker
+npm install
+npx wrangler d1 create openshelf-db
+# 將產生的 database_id 填入 worker/wrangler.toml
+npx wrangler d1 migrations apply openshelf-db --remote
+npx wrangler secret put GITHUB_CLIENT_SECRET
+npx wrangler secret put SESSION_SECRET
+npx wrangler secret put TOKEN_ENCRYPTION_KEY
+npx wrangler deploy
 ```
 
-## 上架你的資源到 OpenShelf
-
-詳見 [openshelf_manifest_spec.md](./docs/spec/openshelf_manifest_spec.md)。簡而言之，在你的 GitHub Repo 根目錄放好 `openshelf.json` 與 `README.md`，前往 `/submit` 驗證通過後提交 PR 修改 `registry/index.json` 即可。
+部署完成後，將 Worker 網址加入 GitHub Repo 的 **Settings → Secrets and variables → Actions → Variables**（變數名 `NEXT_PUBLIC_API_URL`），重新觸發 Deploy 即可啟用站內 GitHub 登入與一鍵投稿 PR。

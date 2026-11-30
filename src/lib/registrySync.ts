@@ -41,9 +41,10 @@ export function resolveCoverUrl(
 ): string | null {
   if (!cover || !cover.trim()) return null;
   const trimmed = cover.trim();
-  if (trimmed.startsWith("/covers/") || trimmed.startsWith("https://")) {
+  if (trimmed.startsWith("https://")) {
     return trimmed;
   }
+  if (trimmed.startsWith("/")) return null;
   return buildRawFileUrl(repo, branch, trimmed);
 }
 
@@ -74,26 +75,20 @@ async function syncSingleEntry(
 ): Promise<CatalogItem> {
   const branch = entry.branch || "main";
   const repoUrl = `https://github.com/${entry.repo}`;
-  const isLocal = entry.source === "local" && entry.localPath;
 
-  let manifestRaw: unknown;
-  let readmeMarkdown = "";
-  let copyPayload: string | null = null;
-  let stars = entry.starsOverride ?? 0;
-  let latestReleaseUrl: string | null = null;
-
-  if (isLocal && entry.localPath) {
+  if (entry.source === "local" && entry.localPath) {
     const localBase = path.resolve(deps.rootDir, entry.localPath);
-    manifestRaw = JSON.parse(await readLocalText(localBase, "openshelf.json"));
+    const manifestRaw = JSON.parse(await readLocalText(localBase, "openshelf.json"));
     const checked = validateManifest(manifestRaw);
     if (!checked.valid || !checked.manifest) {
       throw new Error(`Invalid local manifest (${entry.slug}): ${checked.errors.join("; ")}`);
     }
     const manifest = checked.manifest;
-    readmeMarkdown = await readLocalText(localBase, manifest.entry.readme);
-    if (manifest.entry.copyPayload) {
-      copyPayload = await readLocalText(localBase, manifest.entry.copyPayload);
-    }
+    const readmeMarkdown = await readLocalText(localBase, manifest.entry.readme);
+    const copyPayload = manifest.entry.copyPayload
+      ? await readLocalText(localBase, manifest.entry.copyPayload)
+      : null;
+
     return {
       slug: entry.slug,
       id: manifest.id,
@@ -105,16 +100,18 @@ async function syncSingleEntry(
       license: manifest.license,
       authorName: manifest.author.name,
       authorGithub: manifest.author.github,
+      authorAvatarUrl: `https://avatars.githubusercontent.com/${manifest.author.github}?s=80`,
       sponsorUrl: manifest.author.sponsorUrl || null,
       repo: entry.repo,
       branch,
       repoUrl,
-      downloadUrl: resolveDownloadUrl(manifest, entry.repo, branch, latestReleaseUrl),
+      downloadUrl: resolveDownloadUrl(manifest, entry.repo, branch, null),
       downloadType: manifest.entry.downloadType,
       coverUrl: resolveCoverUrl(manifest.entry.cover, entry.repo, branch),
       readmeMarkdown,
       copyPayload,
-      stars,
+      stars: entry.starsOverride ?? 0,
+      updatedAt: null,
       featured: Boolean(entry.featured),
       source: "local",
       syncedAt: new Date().toISOString(),
@@ -130,43 +127,76 @@ async function syncSingleEntry(
     apiHeaders.Authorization = `Bearer ${deps.githubToken}`;
   }
 
+  let manifestRaw: unknown = entry.manifest ?? null;
   const manifestUrl = buildRawFileUrl(entry.repo, branch, "openshelf.json");
-  manifestRaw = JSON.parse(await fetchRemoteText(manifestUrl, fetchImpl, apiHeaders));
+  try {
+    const remoteText = await fetchRemoteText(manifestUrl, fetchImpl, apiHeaders);
+    manifestRaw = JSON.parse(remoteText);
+  } catch (err) {
+    if (!manifestRaw) throw err;
+  }
+
   const checked = validateManifest(manifestRaw);
   if (!checked.valid || !checked.manifest) {
     throw new Error(`Invalid remote manifest (${entry.repo}): ${checked.errors.join("; ")}`);
   }
   const manifest = checked.manifest;
 
-  readmeMarkdown = await fetchRemoteText(
-    buildRawFileUrl(entry.repo, branch, manifest.entry.readme),
-    fetchImpl,
-    apiHeaders
-  );
-
-  if (manifest.entry.copyPayload) {
-    copyPayload = await fetchRemoteText(
-      buildRawFileUrl(entry.repo, branch, manifest.entry.copyPayload),
+  let readmeMarkdown = `# ${manifest.name}\n\n${manifest.summary}`;
+  try {
+    readmeMarkdown = await fetchRemoteText(
+      buildRawFileUrl(entry.repo, branch, manifest.entry.readme),
       fetchImpl,
       apiHeaders
     );
+  } catch {
+    // Keep minimal summary if README fetch is rate-limited
   }
 
+  let copyPayload: string | null = null;
+  if (manifest.entry.copyPayload) {
+    try {
+      copyPayload = await fetchRemoteText(
+        buildRawFileUrl(entry.repo, branch, manifest.entry.copyPayload),
+        fetchImpl,
+        apiHeaders
+      );
+    } catch {
+      copyPayload = null;
+    }
+  }
+
+  let stars = entry.starsOverride ?? 0;
+  let updatedAt: string | null = null;
+  let resolvedLicense = manifest.license;
   const repoRes = await fetchImpl(`https://api.github.com/repos/${entry.repo}`, {
     headers: apiHeaders,
   });
   if (repoRes.ok) {
-    const repoJson = (await repoRes.json()) as { stargazers_count?: number };
+    const repoJson = (await repoRes.json()) as {
+      stargazers_count?: number;
+      pushed_at?: string;
+      license?: { spdx_id?: string | null } | null;
+    };
     stars = entry.starsOverride ?? repoJson.stargazers_count ?? 0;
+    updatedAt = repoJson.pushed_at || null;
+    if (repoJson.license?.spdx_id && repoJson.license.spdx_id !== "NOASSERTION") {
+      resolvedLicense = repoJson.license.spdx_id;
+    }
   }
 
+  let latestReleaseUrl: string | null = null;
+  let resolvedVersion = manifest.version;
   if (manifest.entry.downloadType === "github_release") {
     const relRes = await fetchImpl(`https://api.github.com/repos/${entry.repo}/releases/latest`, {
       headers: apiHeaders,
     });
     if (relRes.ok) {
-      const relJson = (await relRes.json()) as { html_url?: string };
+      const relJson = (await relRes.json()) as { html_url?: string; tag_name?: string };
       latestReleaseUrl = relJson.html_url || null;
+      if (relJson.tag_name) {
+        resolvedVersion = relJson.tag_name.replace(/^v/i, "");
+      }
     }
   }
 
@@ -177,10 +207,11 @@ async function syncSingleEntry(
     summary: manifest.summary,
     category: manifest.category,
     tags: manifest.tags,
-    version: manifest.version,
-    license: manifest.license,
+    version: resolvedVersion,
+    license: resolvedLicense,
     authorName: manifest.author.name,
     authorGithub: manifest.author.github,
+    authorAvatarUrl: `https://avatars.githubusercontent.com/${manifest.author.github}?s=80`,
     sponsorUrl: manifest.author.sponsorUrl || null,
     repo: entry.repo,
     branch,
@@ -191,6 +222,7 @@ async function syncSingleEntry(
     readmeMarkdown,
     copyPayload,
     stars,
+    updatedAt,
     featured: Boolean(entry.featured),
     source: "github",
     syncedAt: new Date().toISOString(),

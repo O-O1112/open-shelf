@@ -9,13 +9,16 @@ function escapeHtml(text: string): string {
 
 function renderInline(raw: string): string {
   let out = escapeHtml(raw);
-  out = out.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-elevated text-sky-300 font-mono text-[0.85em]">$1</code>');
-  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-slate-100">$1</strong>');
+  out = out.replace(
+    /`([^`]+)`/g,
+    '<code class="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono text-[0.85em]">$1</code>'
+  );
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-zinc-900 dark:text-zinc-100">$1</strong>');
   out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_m, label: string, url: string) => {
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline underline-offset-4 hover:text-sky-300">${label}</a>`;
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline underline-offset-4 hover:opacity-80">${label}</a>`;
   });
   out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, label: string) => {
-    return `<span class="text-slate-400">${label}</span>`;
+    return `<span class="text-zinc-500">${label}</span>`;
   });
   return out;
 }
@@ -32,7 +35,9 @@ export function renderSafeMarkdown(markdown: string): string {
 
   const flushList = () => {
     if (listItems.length > 0) {
-      blocks.push(`<ul class="list-disc pl-5 space-y-1.5 text-slate-300 my-3">${listItems.join("")}</ul>`);
+      blocks.push(
+        `<ul class="list-disc pl-5 space-y-1.5 text-zinc-700 dark:text-zinc-300 my-3">${listItems.join("")}</ul>`
+      );
       listItems = [];
     }
   };
@@ -46,7 +51,7 @@ export function renderSafeMarkdown(markdown: string): string {
       } else {
         inCode = false;
         blocks.push(
-          `<pre class="my-4 overflow-x-auto rounded-xl border border-hairline bg-[#080C15] p-4 font-mono text-xs leading-relaxed text-slate-200"><code>${escapeHtml(
+          `<pre class="my-4 overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>${escapeHtml(
             codeLines.join("\n")
           )}</code></pre>`
         );
@@ -67,25 +72,29 @@ export function renderSafeMarkdown(markdown: string): string {
 
     if (trimmed.startsWith("### ")) {
       flushList();
-      blocks.push(`<h3 class="mt-6 mb-2 text-base font-semibold text-slate-100">${renderInline(trimmed.slice(4))}</h3>`);
+      blocks.push(`<h3 class="mt-6 mb-2 text-base font-semibold text-zinc-900 dark:text-zinc-100">${renderInline(trimmed.slice(4))}</h3>`);
     } else if (trimmed.startsWith("## ")) {
       flushList();
-      blocks.push(`<h2 class="mt-7 mb-2.5 text-lg font-semibold text-slate-50 border-b border-hairline pb-2">${renderInline(trimmed.slice(3))}</h2>`);
+      blocks.push(
+        `<h2 class="mt-7 mb-2.5 text-lg font-semibold text-zinc-900 dark:text-zinc-100 border-b border-zinc-200 dark:border-zinc-800 pb-2">${renderInline(
+          trimmed.slice(3)
+        )}</h2>`
+      );
     } else if (trimmed.startsWith("# ")) {
       flushList();
-      blocks.push(`<h1 class="mt-2 mb-3 text-xl font-bold text-white">${renderInline(trimmed.slice(2))}</h1>`);
+      blocks.push(`<h1 class="mt-2 mb-3 text-xl font-bold text-zinc-950 dark:text-white">${renderInline(trimmed.slice(2))}</h1>`);
     } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
       listItems.push(`<li>${renderInline(trimmed.slice(2))}</li>`);
     } else {
       flushList();
-      blocks.push(`<p class="my-3 leading-7 text-slate-300">${renderInline(trimmed)}</p>`);
+      blocks.push(`<p class="my-3 leading-7 text-zinc-700 dark:text-zinc-300">${renderInline(trimmed)}</p>`);
     }
   }
 
   flushList();
   if (inCode && codeLines.length > 0) {
     blocks.push(
-      `<pre class="my-4 overflow-x-auto rounded-xl border border-hairline bg-[#080C15] p-4 font-mono text-xs leading-relaxed text-slate-200"><code>${escapeHtml(
+      `<pre class="my-4 overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>${escapeHtml(
         codeLines.join("\n")
       )}</code></pre>`
     );

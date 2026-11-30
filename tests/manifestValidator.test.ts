@@ -71,7 +71,8 @@ test("path & URL security helpers enforce safe boundaries", () => {
   assert.equal(isSafeHttpsUrl("http://github.com/a/b"), false);
   assert.equal(isSafeRepoRelativePath("prompts/system.md"), true);
   assert.equal(isSafeRepoRelativePath("../../etc/passwd"), false);
-  assert.equal(isSafeCoverPath("/covers/code-palette.svg"), true);
+  assert.equal(isSafeCoverPath("media/cover.png"), true);
+  assert.equal(isSafeCoverPath("https://example.com/cover.png"), true);
   assert.equal(isSafeCoverPath("/covers/../secrets.png"), false);
 });
 
