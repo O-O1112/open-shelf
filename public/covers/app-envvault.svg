@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#19140B"/>
+  <rect x="36" y="28" width="568" height="304" rx="16" fill="#181611" stroke="#3B311B" stroke-width="2"/>
+  <rect x="72" y="64" width="496" height="176" rx="12" fill="#11131A" stroke="#FBBF24" stroke-opacity="0.35"/>
+  <rect x="96" y="92" width="160" height="14" rx="4" fill="#FBBF24" fill-opacity="0.7"/>
+  <rect x="96" y="122" width="448" height="34" rx="8" fill="#1F2937"/>
+  <text x="114" y="144" fill="#FDE68A" font-family="monospace" font-size="14">API_KEY = •••••••••••••••• (Encrypted)</text>
+  <rect x="96" y="170" width="448" height="34" rx="8" fill="#1F2937"/>
+  <text x="114" y="192" fill="#94A3B8" font-family="monospace" font-size="14">DATABASE_URL = postgres://vault:local</text>
+  <rect x="72" y="262" width="170" height="34" rx="8" fill="#FBBF24" fill-opacity="0.18" stroke="#FBBF24" stroke-opacity="0.5"/>
+  <text x="95" y="284" fill="#FBBF24" font-family="monospace" font-size="14" font-weight="bold">CLI + Tray App</text>
+</svg>

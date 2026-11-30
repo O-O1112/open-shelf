@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-30T12:00:00Z",
+  "entries": [
+    {
+      "slug": "use-command-palette",
+      "source": "local",
+      "localPath": "registry/examples/use-command-palette",
+      "repo": "O-O1112/open-shelf",
+      "branch": "main",
+      "status": "approved",
+      "featured": true,
+      "starsOverride": 128
+    },
+    {
+      "slug": "code-review-system-prompt",
+      "source": "local",
+      "localPath": "registry/examples/code-review-system-prompt",
+      "repo": "O-O1112/open-shelf",
+      "branch": "main",
+      "status": "approved",
+      "featured": true,
+      "starsOverride": 94
+    },
+    {
+      "slug": "obsidian-line-icons",
+      "source": "local",
+      "localPath": "registry/examples/obsidian-line-icons",
+      "repo": "O-O1112/open-shelf",
+      "branch": "main",
+      "status": "approved",
+      "featured": false,
+      "starsOverride": 162
+    },
+    {
+      "slug": "envvault-cli-tray",
+      "source": "local",
+      "localPath": "registry/examples/envvault-cli-tray",
+      "repo": "O-O1112/open-shelf",
+      "branch": "main",
+      "status": "approved",
+      "featured": true,
+      "starsOverride": 87
+    }
+  ]
+}

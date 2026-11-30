@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.o-o1112.code-review-prompt",
+  "name": "Code Review System Prompt",
+  "summary": "專為 TypeScript / Next.js Pull Request 設計的資深架構師審查指令，專抓競爭條件與資安邊界。",
+  "category": "prompt",
+  "tags": ["prompt", "code-review", "typescript", "ai-skill"],
+  "version": "1.3.2",
+  "license": "CC-BY-4.0",
+  "author": {
+    "name": "OpenShelf Seed",
+    "github": "O-O1112"
+  },
+  "entry": {
+    "readme": "README.md",
+    "cover": "/covers/prompt-audit.svg",
+    "copyPayload": "prompt.md",
+    "downloadType": "repo_zip"
+  }
+}

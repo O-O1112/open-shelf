@@ -1,0 +1,29 @@
+name: 檢舉或下架問題資源 (Report Resource)
+description: 若發現違規、惡意程式、失效連結或版權爭議資源，請填寫此單通知維護者審查。
+title: "[Report] 資源問題檢舉："
+labels: ["report", "triage"]
+body:
+  - type: input
+    id: resource_id
+    attributes:
+      label: 資源 ID / Slug
+      placeholder: io.github.example.tool
+    validations:
+      required: true
+  - type: dropdown
+    id: reason
+    attributes:
+      label: 檢舉原因
+      options:
+        - 惡意程式 / 安全風險
+        - 侵權或未授權轉載
+        - 連結失效 (404) 或說明與內容不符
+        - 垃圾廣告 / 洗版
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 詳細說明與證據連結
+    validations:
+      required: true

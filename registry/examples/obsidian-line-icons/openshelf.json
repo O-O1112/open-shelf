@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.o-o1112.obsidian-line-icons",
+  "name": "Obsidian Line Icons",
+  "summary": "像素對齊的 1.5px 極細開發者 SVG 圖標集，專為深色面板與 Bento 卡片設計。",
+  "category": "asset",
+  "tags": ["svg", "icons", "dark-ui", "design"],
+  "version": "3.1.0",
+  "license": "MIT",
+  "author": {
+    "name": "OpenShelf Seed",
+    "github": "O-O1112"
+  },
+  "entry": {
+    "readme": "README.md",
+    "cover": "/covers/asset-icons.svg",
+    "copyPayload": "sample-icon.svg",
+    "downloadType": "repo_zip"
+  }
+}

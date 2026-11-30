@@ -1,0 +1,31 @@
+{
+  "name": "open-shelf",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "GitHub-backed open marketplace for code, AI prompts, design assets, and apps, hosted statically on GitHub Pages.",
+  "scripts": {
+    "dev": "npm run sync && next dev",
+    "sync": "node --experimental-strip-types scripts/sync-registry.ts",
+    "validate:registry": "node --experimental-strip-types scripts/validate-registry.ts",
+    "build": "npm run sync && next build",
+    "start": "npx serve out",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react": "^0.487.0",
+    "next": "^15.3.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.8.2"
+  }
+}

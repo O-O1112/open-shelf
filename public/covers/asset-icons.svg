@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#0B1918"/>
+  <rect x="36" y="28" width="568" height="304" rx="16" fill="#0F1C1E" stroke="#1E3A3A" stroke-width="2"/>
+  <g stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="86" y="76" width="52" height="52" rx="10"/><path d="M100 102h24M112 90v24"/>
+    <rect x="176" y="76" width="52" height="52" rx="10"/><circle cx="202" cy="102" r="12"/>
+    <rect x="266" y="76" width="52" height="52" rx="10"/><path d="M282 102l8 8 16-16"/>
+    <rect x="356" y="76" width="52" height="52" rx="10"/><path d="M370 112l12-20 12 20z"/>
+    <rect x="446" y="76" width="52" height="52" rx="10"/><path d="M460 94h24M460 102h24M460 110h16"/>
+    <rect x="86" y="166" width="52" height="52" rx="10"/><path d="M100 184l12 12 12-12"/>
+    <rect x="176" y="166" width="52" height="52" rx="10"/><path d="M190 192h24"/>
+    <rect x="266" y="166" width="52" height="52" rx="10"/><circle cx="292" cy="192" r="10"/><path d="M292 178v4M292 202v4"/>
+    <rect x="356" y="166" width="52" height="52" rx="10"/><path d="M370 182h24v20h-24z"/>
+    <rect x="446" y="166" width="52" height="52" rx="10"/><path d="M462 204l20-24"/>
+  </g>
+  <text x="86" y="280" fill="#34D399" font-family="monospace" font-size="16" font-weight="bold">Obsidian 1.5px Vector Grid (SVG)</text>
+</svg>

@@ -1,0 +1,12 @@
+services:
+  openshelf-build:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: preview
+    container_name: open-shelf-web
+    ports:
+      - "8080:80"
+    environment:
+      - NEXT_PUBLIC_REGISTRY_REPO=${NEXT_PUBLIC_REGISTRY_REPO:-O-O1112/open-shelf}
+    restart: unless-stopped

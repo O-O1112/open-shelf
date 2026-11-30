@@ -1,0 +1,7 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+src/data/catalog.generated.json
+*.log

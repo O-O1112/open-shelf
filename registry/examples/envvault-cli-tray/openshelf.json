@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.o-o1112.envvault-cli-tray",
+  "name": "EnvVault CLI & Tray",
+  "summary": "本地開發環境變數加密管理器，支援一鍵切換 `.env` 設定檔與團隊安全同步。",
+  "category": "app",
+  "tags": ["cli", "security", "dotenv", "devtools"],
+  "version": "1.8.4",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "OpenShelf Seed",
+    "github": "O-O1112"
+  },
+  "entry": {
+    "readme": "README.md",
+    "cover": "/covers/app-envvault.svg",
+    "copyPayload": "install.sh",
+    "downloadType": "github_release"
+  }
+}
